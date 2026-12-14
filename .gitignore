@@ -1,0 +1,30 @@
+# Dependensi dan hasil build (wajib tidak ikut ke GitHub)
+node_modules
+dist
+dist-ssr
+
+# File environment lokal (wajib tidak ikut ke GitHub)
+.env
+.env.local
+.env.*.local
+
+# Log dan file editor
+logs
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# skills:start
+/.agents/
+/.agents/skills/design-taste-frontend
+/.taste-skill/
+skills-lock.json
+# skills:end

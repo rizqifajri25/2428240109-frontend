@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { API_BASE_URL, APP_INFO, formatRupiah } from '@/services/api';
+import { APP_INFO, formatRupiah } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 import { useTray } from '@/context/TrayContext';
 import { useReveal } from '@/hooks/useReveal';
@@ -54,7 +54,7 @@ export default function Layout() {
             <div className="subpage-band-right">
               {isAuthenticated && (
                 <span className={isAdmin ? 'role-badge role-badge-admin' : 'role-badge role-badge-user'}>
-                  {user.username} · {user.role.toUpperCase()}
+                  {user.username} · {isAdmin ? 'Admin' : 'Anggota'}
                 </span>
               )}
               <span className="subpage-npm">
@@ -89,7 +89,7 @@ export default function Layout() {
                 isActive ? 'nav-tile nav-tile-active' : 'nav-tile'
               }
             >
-              <span>Kelola ({user.role.toUpperCase()})</span>
+              <span>Kelola Menu</span>
             </NavLink>
           ) : (
             <NavLink
@@ -100,7 +100,7 @@ export default function Layout() {
                 isActive ? 'nav-tile nav-tile-active' : 'nav-tile'
               }
             >
-              Login / Register
+              Masuk / Daftar
             </NavLink>
           )}
 
@@ -121,7 +121,7 @@ export default function Layout() {
                 className="nav-tile nav-tile-logout"
                 onClick={handleLogout}
               >
-                Logout
+                Keluar
               </button>
             </div>
           ) : (
@@ -166,7 +166,7 @@ export default function Layout() {
               <div>
                 <h2>Simulasi Meja</h2>
                 <p className="tray-drawer-sub">
-                  Estimasi langsung dari harga dasar &amp; variasi embedded MongoDB.
+                  Perkiraan total pesanan berdasarkan harga menu dan tambahan yang dipilih.
                 </p>
               </div>
               <button
@@ -289,28 +289,27 @@ export default function Layout() {
 
           <div className="footer-columns" data-reveal="" style={{ '--i': 2 }}>
             <div className="footer-col">
-              <p className="footer-col-title">Mahasiswa</p>
+              <p className="footer-col-title">Pengelola</p>
               <p className="footer-col-item">NPM {APP_INFO.npm}</p>
               <p className="footer-col-item">{APP_INFO.nama}</p>
-              <p className="footer-col-item">PAW II, Kuis 2 Vite</p>
+              <p className="footer-col-item">Warung Nusantara</p>
             </div>
 
             <div className="footer-col">
-              <p className="footer-col-title">Koneksi API</p>
-              <p className="footer-col-item">
-                <code>{API_BASE_URL}</code>
-              </p>
-              <p className="footer-col-item">Database MongoDB tugas1</p>
-              <p className="footer-col-item">20 hidangan, 2 kategori</p>
+              <p className="footer-col-title">Jam &amp; Layanan</p>
+              <p className="footer-col-item">Buka setiap hari, 09.00 – 21.00</p>
+              <p className="footer-col-item">Makan di tempat &amp; bawa pulang</p>
+              <p className="footer-col-item">Hidangan &amp; minuman Nusantara</p>
             </div>
 
             <div className="footer-col">
-              <p className="footer-col-title">Rute Aplikasi</p>
+              <p className="footer-col-title">Halaman</p>
               <Link to="/" className="footer-small-link">Beranda</Link>
-              <Link to="/menu" className="footer-small-link">Katalog Menu</Link>
-              <Link to="/kelola" className="footer-small-link">Kelola Menu (JWT)</Link>
-              <Link to="/login" className="footer-small-link">Login</Link>
-              <Link to="/register" className="footer-small-link">Form Register</Link>
+              <Link to="/menu" className="footer-small-link">Daftar Menu</Link>
+              <Link to="/kategori" className="footer-small-link">Kategori Menu</Link>
+              <Link to="/kelola" className="footer-small-link">Kelola Menu</Link>
+              <Link to="/login" className="footer-small-link">Masuk</Link>
+              <Link to="/register" className="footer-small-link">Daftar Akun</Link>
             </div>
           </div>
         </div>

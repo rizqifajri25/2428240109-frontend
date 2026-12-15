@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useApi } from '@/hooks/useApi';
 import { useReveal } from '@/hooks/useReveal';
 import { useTray } from '@/context/TrayContext';
-import { API_BASE_URL, APP_INFO, formatRupiah } from '@/services/api';
+import { APP_INFO, formatRupiah } from '@/services/api';
 import ErrorBox from '@/components/ErrorBox';
 
 const PLATE_IMAGES = {
@@ -48,16 +48,8 @@ const SPOTLIGHT_META = [
     fallbackCat: 'Minuman',
     photo: '/images/rail-kopi.jpg',
     alt: 'Kopi susu dingin dituang ke gelas kaca di meja batu',
-    note: 'Seduhan kopi kental berpadu susu dingin, mendukung variasi Es dan Extra shot langsung dari dokumen MongoDB.',
+    note: 'Seduhan kopi kental berpadu susu dingin, tersedia pilihan tambahan Es dan Extra shot sesuai selera.',
   },
-];
-
-const LINEUP_FILTERS = [
-  { id: 'all', label: 'Semua' },
-  { id: 'Makanan', label: 'Makanan' },
-  { id: 'Minuman', label: 'Minuman' },
-  { id: 'pedas', label: 'Pedas' },
-  { id: 'tersedia', label: 'Tersedia' },
 ];
 
 export default function HomePage() {
@@ -162,12 +154,21 @@ export default function HomePage() {
   const hargaMin = items.length ? Math.min(...items.map((item) => item.harga)) : 5000;
   const hargaMax = items.length ? Math.max(...items.map((item) => item.harga)) : 32000;
 
+  const lineupFilters = useMemo(
+    () => [
+      { id: 'all', label: 'Semua' },
+      ...categories.map((c) => ({ id: `cat:${c.nama}`, label: c.nama })),
+      { id: 'pedas', label: 'Pedas' },
+      { id: 'tersedia', label: 'Tersedia' },
+    ],
+    [categories]
+  );
+
   const filteredLineupItems = useMemo(() => {
     const q = lineupQuery.trim().toLowerCase();
     return items.filter((item) => {
       const catName = item.kategoriId?.nama || item.kategori || '';
-      if (lineupFilter === 'Makanan' && catName !== 'Makanan') return false;
-      if (lineupFilter === 'Minuman' && catName !== 'Minuman') return false;
+      if (lineupFilter.startsWith('cat:') && catName !== lineupFilter.slice(4)) return false;
       if (lineupFilter === 'pedas' && !item.pedas) return false;
       if (lineupFilter === 'tersedia' && !item.tersedia) return false;
       if (q && !item.nama.toLowerCase().includes(q)) return false;
@@ -213,9 +214,9 @@ export default function HomePage() {
           </div>
           <div className="tile-facts" data-rise="" style={{ '--i': 2 }}>
             <p>{totalMenu || 20} hidangan aktif</p>
-            <p>{categories.length || 2} kategori relasi</p>
+            <p>{categories.length || 2} kategori menu</p>
             <p>{tersediaCount || 18} siap disajikan</p>
-            <p>{variasiCount || 7} menu bervariasi</p>
+            <p>{variasiCount || 7} menu dengan tambahan</p>
             <p>Mulai {formatRupiah(hargaMin)}</p>
           </div>
         </div>
@@ -232,7 +233,7 @@ export default function HomePage() {
           </div>
           <div className="hero-statement-tile">
             <p className="hero-statement">
-              Dua puluh hidangan rumahan dan minuman dingin Nusantara, disajikan langsung dari API MongoDB.
+              Dua puluh hidangan rumahan dan minuman dingin Nusantara, disajikan hangat dengan resep khas dapur kami.
             </p>
           </div>
         </div>
@@ -245,10 +246,10 @@ export default function HomePage() {
             <span>{APP_INFO.nama}</span>
           </div>
           <div className="color-tile color-tile-3">
-            <span>{activeError ? 'API terputus' : 'API Port 3000 aktif'}</span>
+            <span>{activeError ? 'Sedang memuat ulang' : 'Dapur Buka Hari Ini'}</span>
           </div>
           <div className="color-tile color-tile-4">
-            <span>MongoDB tugas1</span>
+            <span>Sajian Nusantara</span>
           </div>
           <Link to="/menu" className="color-tile color-tile-action">
             <span>Lihat Daftar Menu →</span>
@@ -275,7 +276,7 @@ export default function HomePage() {
             Dua puluh hidangan
           </h1>
           <p className="intro-note" data-reveal="" style={{ '--i': 1 }}>
-            Seluruh menu Makanan dan Minuman ditarik secara langsung dari server Express Tugas 3 lengkap dengan relasi kategori dan tambahan variasi.
+            Seluruh hidangan utama dan minuman khas Nusantara tersedia lengkap dengan pilihan tambahan pelengkap sesuai selera.
           </p>
         </div>
 
@@ -294,7 +295,7 @@ export default function HomePage() {
           </div>
           <div className="fact-item">
             <span className="fact-value">{APP_INFO.npm}</span>
-            <span className="fact-caption">NPM pemilik proyek PAW II</span>
+            <span className="fact-caption">NPM Mahasiswa</span>
           </div>
         </div>
 
@@ -424,7 +425,7 @@ export default function HomePage() {
       <section className="sec-lineup" aria-label="Papan daftar hidangan lengkap">
         <div className="lineup-toolbar" data-reveal="" style={{ '--i': 0 }}>
           <div className="lineup-chips" role="tablist" aria-label="Filter cepat daftar menu">
-            {LINEUP_FILTERS.map((f) => (
+            {lineupFilters.map((f) => (
               <button
                 key={f.id}
                 type="button"
@@ -453,7 +454,7 @@ export default function HomePage() {
         </div>
 
         {menusApi.loading ? (
-          <p className="lineup-loading">Memuat papan menu dari API Tugas 3…</p>
+          <p className="lineup-loading">Memuat daftar hidangan…</p>
         ) : groupedMenus.length === 0 ? (
           <div className="lineup-empty">
             <p>Tidak ada hidangan yang cocok dengan pencarian saat ini.</p>
@@ -542,7 +543,7 @@ export default function HomePage() {
               {activeDish ? activeDish.nama : 'Racik hidangan'}
             </h2>
             <p className="showcase-desc">
-              Pilih tambahan variasi asli dari sub-dokumen MongoDB, atur jumlah porsi, dan tambahkan langsung ke Simulasi Meja.
+              Pilih tambahan pelengkap sesuai selera, atur jumlah porsi, lalu masukkan langsung ke Simulasi Meja.
             </p>
 
             {activeDish && (
@@ -635,19 +636,19 @@ export default function HomePage() {
       </section>
 
       {/* SECTION 4: about */}
-      <section className="sec-about" aria-label="Tentang arsitektur API dan mahasiswa">
+      <section className="sec-about" aria-label="Tentang Warung Nusantara">
         <div className="about-facts" data-reveal="" style={{ '--i': 0 }}>
           <p>
             <strong>NPM</strong>
             <span>{APP_INFO.npm}</span>
           </p>
           <p>
-            <strong>Endpoint</strong>
-            <span><code>{API_BASE_URL}</code></span>
+            <strong>Pengelola</strong>
+            <span>{APP_INFO.nama}</span>
           </p>
           <p>
-            <strong>Basis Data</strong>
-            <span>MongoDB tugas1</span>
+            <strong>Pilihan Sajian</strong>
+            <span>{totalMenu || 20} menu · {categories.length || 2} kategori</span>
           </p>
         </div>
 
@@ -661,11 +662,11 @@ export default function HomePage() {
             className="about-dropcap"
           />
           <p className="about-para-primary">
-            <strong>Warung Nusantara</strong> karya {APP_INFO.nama} ({APP_INFO.npm}) menghubungkan Vite ke API Express dan koleksi{' '}
-            <Link to="/kategori" className="inline-link">menuCategories</Link>.
+            <strong>Warung Nusantara</strong> persembahan {APP_INFO.nama} ({APP_INFO.npm}) menghidangkan masakan rumahan dan minuman segar dalam beragam{' '}
+            <Link to="/kategori" className="inline-link">kategori pilihan</Link>.
           </p>
           <p className="about-para-secondary">
-            Buka halaman <Link to="/menu" className="inline-link">Daftar Menu</Link> untuk mencoba pencarian kata kunci, penyaringan kategori, rentang harga, pengurutan, dan pembagian halaman secara penuh dari MongoDB.
+            Buka halaman <Link to="/menu" className="inline-link">Daftar Menu</Link> untuk mencari hidangan favorit, menyaring berdasarkan kategori, kisaran harga, tingkat pedas, hingga ketersediaan hari ini.
           </p>
         </div>
       </section>

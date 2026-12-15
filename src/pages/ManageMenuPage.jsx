@@ -8,7 +8,7 @@ import { AvailabilityBadge, CategoryBadge, SpicyBadge } from '@/components/MenuB
 
 export default function ManageMenuPage() {
   const navigate = useNavigate();
-  const { user, token, isAdmin, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const menusApi = useApi('/menu-items?limit=50&sort=id');
 
   const [search, setSearch] = useState('');
@@ -28,10 +28,6 @@ export default function ManageMenuPage() {
     );
   }, [items, search]);
 
-  const maskedToken = token
-    ? `${token.slice(0, 18)}…${token.slice(-10)}`
-    : '-';
-
   const expText = user?.berlakuSampai
     ? new Intl.DateTimeFormat('id-ID', {
         dateStyle: 'medium',
@@ -47,7 +43,7 @@ export default function ManageMenuPage() {
       setConfirmDeleteId(null);
       setActionNotice({
         type: 'success',
-        text: `Menu #${item.id} (${item.nama}) berhasil dihapus dari MongoDB.`,
+        text: `Menu "${item.nama}" berhasil dihapus dari daftar.`,
       });
       menusApi.refetch();
     } catch (err) {
@@ -70,44 +66,47 @@ export default function ManageMenuPage() {
       <header className="subpage-header">
         <div>
           <Link to="/menu" className="inline-link">
-            ← Lihat Katalog Publik
+            ← Lihat Daftar Menu
           </Link>
-          <h1 className="subpage-title">Kelola Menu (Wajib Login)</h1>
+          <h1 className="subpage-title">Kelola Menu</h1>
           <p className="subpage-lead">
-            Tugas 4 · Halaman terproteksi JWT dengan CRUD lengkap (<code>POST</code>, <code>PUT</code>, dan <code>DELETE</code> khusus admin)
+            Tambah, ubah, atau hapus daftar hidangan Warung Nusantara sesuai hak akses akun Anda.
           </p>
         </div>
         <div className="subpage-head-right">
+          <Link to="/kategori" className="btn btn-surface btn-sm">
+            Kelola Kategori
+          </Link>
           <Link to="/menu/tambah" className="btn btn-accent btn-sm">
             + Tambah Menu
           </Link>
           <button type="button" className="btn btn-ink btn-sm" onClick={handleLogout}>
-            Logout
+            Keluar
           </button>
         </div>
       </header>
 
-      {/* Kartu Status Sesi JWT */}
-      <section className="session-panel" aria-label="Status sesi JWT aktif">
+      {/* Kartu Informasi Akun */}
+      <section className="session-panel" aria-label="Informasi akun masuk">
         <div className="session-cell">
           <span>Akun Aktif</span>
           <strong>{user?.username || '-'}</strong>
         </div>
         <div className="session-cell">
-          <span>Peran (Role)</span>
+          <span>Hak Akses</span>
           <div>
             <span className={isAdmin ? 'role-badge role-badge-admin' : 'role-badge role-badge-user'}>
-              {isAdmin ? 'ADMIN · CRUD Penuh' : 'USER · Tambah & Edit'}
+              {isAdmin ? 'Admin · Kelola Penuh' : 'Anggota · Tambah & Ubah'}
             </span>
           </div>
         </div>
         <div className="session-cell">
-          <span>Token Berlaku Sampai</span>
+          <span>Sesi Aktif Hingga</span>
           <strong className="tabular">{expText}</strong>
         </div>
         <div className="session-cell">
-          <span>Bearer Token Aktif</span>
-          <code>{maskedToken}</code>
+          <span>Status Akun</span>
+          <strong>Aktif &amp; Terverifikasi</strong>
         </div>
       </section>
 
@@ -143,7 +142,7 @@ export default function ManageMenuPage() {
         </div>
 
         {menusApi.loading ? (
-          <div className="state-box">Memuat data menu dari MongoDB…</div>
+          <div className="state-box">Memuat daftar menu…</div>
         ) : filtered.length === 0 ? (
           <div className="state-box">Tidak ada hidangan yang cocok.</div>
         ) : (
@@ -151,12 +150,12 @@ export default function ManageMenuPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Nama Hidangan &amp; Variasi</th>
+                  <th>No.</th>
+                  <th>Nama Hidangan &amp; Tambahan</th>
                   <th>Kategori</th>
                   <th>Harga</th>
                   <th>Status</th>
-                  <th className="col-action">Aksi CRUD</th>
+                  <th className="col-action">Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -191,7 +190,7 @@ export default function ManageMenuPage() {
                       <td className="col-action">
                         <div className="table-action-row">
                           <Link to={`/menu/${item.id}/edit`} className="btn btn-surface btn-sm">
-                            Edit
+                            Ubah
                           </Link>
                           {isAdmin ? (
                             isConfirming ? (

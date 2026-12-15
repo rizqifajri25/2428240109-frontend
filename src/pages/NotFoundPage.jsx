@@ -6,7 +6,7 @@ export default function NotFoundPage() {
       <p className="not-found-num">404</p>
       <h1>Halaman tidak ditemukan</h1>
       <p className="not-found-desc">
-        Alamat yang dibuka tidak terdaftar dalam rute aplikasi Warung Nusantara. Pilih salah satu tujuan utama di bawah ini.
+        Alamat yang dibuka tidak ditemukan di Warung Nusantara. Pilih salah satu halaman utama di bawah ini.
       </p>
       <div className="not-found-actions">
         <Link to="/" className="btn btn-accent">

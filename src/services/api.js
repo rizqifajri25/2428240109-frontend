@@ -9,7 +9,7 @@ import axiosClient, {
 export { API_BASE_URL, ApiError, TOKEN_STORAGE_KEY, getStoredToken, setStoredToken };
 
 export const APP_INFO = {
-  appName: import.meta.env.VITE_APP_NAME || 'Warung Nusantara — Menu API',
+  appName: import.meta.env.VITE_APP_NAME || 'Warung Nusantara',
   npm: import.meta.env.VITE_NPM || '2428240109',
   nama: import.meta.env.VITE_NAMA || 'Rizqi Fajri',
 };
@@ -51,6 +51,19 @@ export function updateMenuItem(id, payload) {
 
 export function deleteMenuItem(id) {
   return apiFetch(`/menu-items/${id}`, { method: 'DELETE' });
+}
+
+// ---------- CRUD Kategori Menu ----------
+export function createCategory(payload) {
+  return apiFetch('/menu-items/categories', { method: 'POST', body: payload });
+}
+
+export function updateCategory(id, payload) {
+  return apiFetch(`/menu-items/categories/${id}`, { method: 'PUT', body: payload });
+}
+
+export function deleteCategory(id) {
+  return apiFetch(`/menu-items/categories/${id}`, { method: 'DELETE' });
 }
 
 export function buildQuery(params = {}) {

@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   if (authLoading) {
     return (
       <div className="subpage-wrap">
-        <div className="state-box">Memverifikasi sesi token JWT…</div>
+        <div className="state-box">Memeriksa sesi akun…</div>
       </div>
     );
   }
@@ -30,9 +30,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     return (
       <div className="subpage-wrap">
         <div className="form-banner form-banner-error" role="alert">
-          <strong>Akses Ditolak (HTTP 403)</strong>
+          <strong>Akses Ditolak</strong>
           <p>
-            Akun Anda ({user?.username}, peran {user?.role}) tidak memiliki izin untuk membuka halaman ini.
+            Akun Anda ({user?.username}) tidak memiliki izin untuk membuka halaman ini.
           </p>
           <div className="banner-actions">
             <Link to="/kelola" className="btn btn-accent btn-sm">

@@ -73,7 +73,7 @@ axiosClient.interceptors.response.use(
       return Promise.reject(
         new ApiError(
           0,
-          'Tidak dapat terhubung ke server API. Pastikan backend Tugas 3 berjalan di http://localhost:3000.'
+          'Tidak dapat terhubung ke layanan. Periksa koneksi internet Anda lalu coba lagi.'
         )
       );
     }
@@ -92,7 +92,7 @@ axiosClient.interceptors.response.use(
     return Promise.reject(
       new ApiError(
         status,
-        data?.message || `Permintaan gagal (HTTP ${status})`,
+        data?.message || 'Terjadi kendala saat memproses permintaan. Silakan coba lagi.',
         data?.data ?? null
       )
     );

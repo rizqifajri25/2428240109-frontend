@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
     setSessionMessage('');
     const result = await loginUser(credentials);
     if (!result?.token) {
-      throw new Error('Token JWT tidak diterima dari server.');
+      throw new Error('Gagal masuk ke akun. Silakan coba lagi.');
     }
     setStoredToken(result.token);
     setToken(result.token);

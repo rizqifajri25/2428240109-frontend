@@ -133,13 +133,13 @@ export default function MenuListPage() {
         <div>
           <h1 className="subpage-title">Daftar Menu</h1>
           <p className="subpage-lead">
-            Query aktif: <code>GET /menu-items{queryString}</code>
+            Temukan hidangan favorit berdasarkan kategori, tingkat pedas, ketersediaan, atau kisaran harga.
           </p>
         </div>
         <div className="subpage-head-right">
           {isAuthenticated && (
             <Link to="/kelola" className="btn btn-ink btn-sm">
-              Kelola CRUD
+              Kelola Menu
             </Link>
           )}
           <Link to="/menu/tambah" className="btn btn-accent btn-sm">
@@ -260,7 +260,7 @@ export default function MenuListPage() {
               <option value="">Semua Kategori</option>
               {categories.map((cat) => (
                 <option key={cat._id} value={cat.nama}>
-                  {cat.nama} ({cat.kode})
+                  {cat.nama}
                 </option>
               ))}
             </select>
@@ -275,8 +275,8 @@ export default function MenuListPage() {
                 setPage(1);
               }}
             >
-              <option value="id">ID (Naik)</option>
-              <option value="-id">ID (Turun)</option>
+              <option value="id">Urutan Awal</option>
+              <option value="-id">Terbaru</option>
               <option value="nama">Nama (A-Z)</option>
               <option value="-nama">Nama (Z-A)</option>
               <option value="harga">Harga (Termurah)</option>
@@ -370,7 +370,7 @@ export default function MenuListPage() {
 
       <section className="catalog-surface">
         {menusApi.loading ? (
-          <div className="state-box">Memuat daftar hidangan dari MongoDB…</div>
+          <div className="state-box">Memuat daftar hidangan…</div>
         ) : items.length === 0 ? (
           <div className="state-box">
             <p>Tidak ada hidangan yang cocok dengan filter saat ini.</p>
@@ -464,7 +464,7 @@ export default function MenuListPage() {
                         </button>
                       ) : isAuthenticated ? (
                         <Link to={`/menu/${item.id}/edit`} className="btn btn-surface btn-sm">
-                          Edit
+                          Ubah
                         </Link>
                       ) : (
                         <Link to={`/menu/${item.id}`} className="btn btn-surface btn-sm">
@@ -483,9 +483,9 @@ export default function MenuListPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Nama Hidangan &amp; Variasi</th>
-                    <th>Kategori (Ref)</th>
+                    <th>No.</th>
+                    <th>Nama Hidangan &amp; Tambahan</th>
+                    <th>Kategori</th>
                     <th>Harga</th>
                     <th>Status</th>
                     <th className="col-action">Aksi</th>

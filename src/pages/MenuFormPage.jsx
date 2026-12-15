@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useApi } from '@/hooks/useApi';
-import { useAuth } from '@/context/AuthContext';
 import {
   createMenuItem,
   formatRupiah,
@@ -28,7 +27,6 @@ const INITIAL_MENU_FORM = {
 export default function MenuFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
-  const { user } = useAuth();
 
   const categoriesApi = useApi('/menu-items/categories');
   const existingApi = useApi(isEdit ? `/menu-items/${id}` : null);
@@ -220,11 +218,10 @@ export default function MenuFormPage() {
             ← Kembali ke Kelola Menu
           </Link>
           <h1 className="subpage-title">
-            {isEdit ? `Edit Menu #${id}` : 'Tambah Data Menu'}
+            {isEdit ? 'Ubah Data Menu' : 'Tambah Menu Baru'}
           </h1>
           <p className="subpage-lead">
-            Wajib Login ({user?.username} · {user?.role}) ·{' '}
-            <code>{isEdit ? `PUT /menu-items/${id}` : 'POST /menu-items'}</code> dengan Bearer JWT via Axios
+            Lengkapi rincian hidangan di bawah ini untuk menyimpannya ke daftar menu Warung Nusantara.
           </p>
         </div>
         <div className="subpage-head-right">
@@ -234,7 +231,7 @@ export default function MenuFormPage() {
             </button>
           )}
           <Link to="/kelola" className="btn btn-ink btn-sm">
-            Dashboard Kelola
+            Daftar Kelola
           </Link>
         </div>
       </header>
@@ -248,23 +245,22 @@ export default function MenuFormPage() {
       />
 
       {isEdit && existingApi.loading && (
-        <div className="state-box">Memuat data menu #{id} dari MongoDB…</div>
+        <div className="state-box">Memuat informasi menu…</div>
       )}
 
       {savedMenu && (
         <div className="form-banner form-banner-success" role="status">
           <strong>
             {isEdit
-              ? `Perubahan menu #${savedMenu.id} berhasil disimpan`
-              : `Menu baru berhasil disimpan ke MongoDB (#${savedMenu.id})`}
+              ? 'Perubahan menu berhasil disimpan'
+              : 'Menu baru berhasil ditambahkan'}
           </strong>
           <p>
-            {savedMenu.nama} ({formatRupiah(savedMenu.harga)}) sudah diperbarui pada koleksi{' '}
-            <code>tugas1</code>.
+            {savedMenu.nama} ({formatRupiah(savedMenu.harga)}) sudah tersimpan di daftar menu.
           </p>
           <div className="banner-actions">
             <Link to={`/menu/${savedMenu.id}`} className="btn btn-ink btn-sm">
-              Buka Detail #{savedMenu.id} →
+              Lihat Detail Menu →
             </Link>
             <Link to="/kelola" className="btn btn-surface btn-sm">
               Kembali ke Kelola Menu
@@ -275,9 +271,7 @@ export default function MenuFormPage() {
 
       {submitError && (
         <div className="form-banner form-banner-error" role="alert">
-          <strong>
-            Gagal mengirim ke API{submitError.status ? ` (HTTP ${submitError.status})` : ''}
-          </strong>
+          <strong>Gagal menyimpan data menu</strong>
           <p>{submitError.message}</p>
         </div>
       )}
@@ -312,7 +306,7 @@ export default function MenuFormPage() {
               </label>
 
               <label className="field">
-                <span>Kategori (Ref MongoDB) *</span>
+                <span>Kategori Menu *</span>
                 <select
                   name="kategoriId"
                   value={form.kategoriId}
@@ -325,7 +319,7 @@ export default function MenuFormPage() {
                   </option>
                   {categories.map((cat) => (
                     <option key={cat._id} value={cat._id}>
-                      {cat.nama} ({cat.kode})
+                      {cat.nama}
                     </option>
                   ))}
                 </select>
@@ -375,14 +369,14 @@ export default function MenuFormPage() {
           </div>
 
           <div className="form-section">
-            <h2 className="form-section-title">Detail Penyajian (State Bersarang)</h2>
+            <h2 className="form-section-title">Detail Penyajian</h2>
             <p className="form-section-hint">
-              Objek bersarang <code>form.detail</code> untuk informasi porsi dan estimasi penyajian dapur.
+              Informasi takaran porsi, perkiraan waktu masak, dan catatan dapur.
             </p>
 
             <div className="form-grid-2">
               <label className="field">
-                <span>Takaran Porsi (<code>detail.porsi</code>) *</span>
+                <span>Takaran Porsi *</span>
                 <input
                   type="text"
                   name="detail.porsi"
@@ -400,7 +394,7 @@ export default function MenuFormPage() {
               </label>
 
               <label className="field">
-                <span>Estimasi Saji (Menit · <code>detail.waktuSaji</code>)</span>
+                <span>Perkiraan Waktu Saji (Menit)</span>
                 <input
                   type="number"
                   min="1"
@@ -420,11 +414,11 @@ export default function MenuFormPage() {
               </label>
 
               <label className="field field-span-2">
-                <span>Catatan Dapur (<code>detail.catatan</code>)</span>
+                <span>Catatan Dapur</span>
                 <textarea
                   rows={2}
                   name="detail.catatan"
-                  placeholder="Opsional: keterangan sambal, tingkat kematangan, atau alergen"
+                  placeholder="Opsional: keterangan sambal, tingkat kematangan, atau bahan alergen"
                   value={form.detail.catatan}
                   aria-invalid={
                     shouldShowError('detail.catatan') && Boolean(errors.detail?.catatan)
@@ -442,9 +436,9 @@ export default function MenuFormPage() {
           <div className="form-section">
             <div className="form-section-head">
               <div>
-                <h2 className="form-section-title">Variasi Embedded (<code>variasi[]</code>)</h2>
+                <h2 className="form-section-title">Pilihan Tambahan</h2>
                 <p className="form-section-hint">
-                  Sub-dokumen array yang tersimpan langsung di dokumen MongoDB menu.
+                  Tambahkan pelengkap atau racikan ekstra untuk hidangan ini (opsional).
                 </p>
               </div>
               <button
@@ -452,13 +446,13 @@ export default function MenuFormPage() {
                 className="btn btn-ink btn-sm"
                 onClick={addVariationRow}
               >
-                + Tambah Variasi
+                + Tambah Pilihan
               </button>
             </div>
 
             {form.variasi.length === 0 ? (
               <p className="variation-text">
-                Belum ada variasi tambahan. Klik <strong>+ Tambah Variasi</strong> jika menu memiliki pilihan racikan.
+                Belum ada pilihan tambahan. Klik <strong>+ Tambah Pilihan</strong> jika hidangan memiliki pelengkap ekstra.
               </p>
             ) : (
               <div className="variation-editor-list">
@@ -473,7 +467,7 @@ export default function MenuFormPage() {
                   return (
                     <div key={idx} className="variation-editor-row">
                       <label className="field">
-                        <span>Nama Variasi *</span>
+                        <span>Nama Pilihan *</span>
                         <input
                           type="text"
                           placeholder="Contoh: Telur ceplok"
@@ -521,14 +515,14 @@ export default function MenuFormPage() {
           <div className="form-submit-row">
             <button type="submit" className="btn btn-accent" disabled={submitting}>
               {submitting
-                ? 'Menyimpan via Axios…'
+                ? 'Menyimpan…'
                 : isEdit
-                ? 'Simpan Perubahan (PUT)'
-                : 'Simpan Menu Baru (POST)'}
+                ? 'Simpan Perubahan'
+                : 'Simpan Menu Baru'}
             </button>
             {!isEdit && (
               <button type="button" className="btn btn-surface" onClick={handleReset}>
-                Reset Form
+                Kosongkan Form
               </button>
             )}
           </div>
@@ -574,23 +568,35 @@ export default function MenuFormPage() {
           </section>
 
           <section className="panel-dark">
-            <h2>Payload &amp; Otorisasi JWT</h2>
+            <h2>Ringkasan Pengisian</h2>
             <p className="panel-note-dark">
-              Dikirim via Axios dengan header <code>Authorization: Bearer &lt;token&gt;</code> otomatis.
+              Pastikan nama, kategori, dan harga hidangan sudah sesuai sebelum disimpan.
             </p>
-            <pre className="json-preview">
-              <code>
-                {JSON.stringify(
-                  {
-                    method: isEdit ? `PUT /menu-items/${id}` : 'POST /menu-items',
-                    payloadApi: apiPayload,
-                    stateDetail: form.detail,
-                  },
-                  null,
-                  2
-                )}
-              </code>
-            </pre>
+            <dl className="summary-dl">
+              <div>
+                <dt>Kategori Dipilih</dt>
+                <dd>{selectedCategory?.nama || 'Belum dipilih'}</dd>
+              </div>
+              <div>
+                <dt>Harga Dasar</dt>
+                <dd className="tabular">{formatRupiah(Number(form.harga) || 0)}</dd>
+              </div>
+              <div>
+                <dt>Pilihan Tambahan</dt>
+                <dd>{form.variasi.length > 0 ? `${form.variasi.length} pilihan` : 'Tanpa tambahan'}</dd>
+              </div>
+              <div>
+                <dt>Takaran &amp; Waktu Saji</dt>
+                <dd>
+                  {form.detail.porsi || '-'}
+                  {form.detail.waktuSaji ? ` · ±${form.detail.waktuSaji} menit` : ''}
+                </dd>
+              </div>
+              <div>
+                <dt>Status Ketersediaan</dt>
+                <dd>{form.tersedia ? 'Tersedia di dapur' : 'Sedang habis'}</dd>
+              </div>
+            </dl>
           </section>
         </aside>
       </div>

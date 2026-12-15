@@ -65,22 +65,22 @@ export default function LoginPage() {
           <Link to="/" className="inline-link">
             ← Kembali ke Beranda
           </Link>
-          <h1 className="subpage-title">Login Akun</h1>
+          <h1 className="subpage-title">Masuk ke Akun</h1>
           <p className="subpage-lead">
-            Tugas 4 · Autentikasi JWT via Axios (<code>POST /auth/login</code>) &amp; penyimpanan token
+            Masuk menggunakan akun Anda untuk mengelola daftar menu dan kategori Warung Nusantara.
           </p>
         </div>
         <div className="subpage-head-right">
           <Link to="/register" className="btn btn-surface btn-sm">
-            Belum Punya Akun? Register
+            Belum Punya Akun? Daftar
           </Link>
         </div>
       </header>
 
       {isAuthenticated && (
         <div className="form-banner form-banner-success" role="status">
-          <strong>Anda sudah login sebagai {user.username} ({user.role})</strong>
-          <p>Sesi JWT Anda masih aktif. Anda dapat langsung membuka halaman Kelola Menu.</p>
+          <strong>Anda sudah masuk sebagai {user.username} ({user.role === 'admin' ? 'Admin' : 'Anggota'})</strong>
+          <p>Akun Anda sedang aktif. Anda dapat langsung mengelola menu dan kategori.</p>
           <div className="banner-actions">
             <Link to="/kelola" className="btn btn-ink btn-sm">
               Buka Kelola Menu →
@@ -91,14 +91,14 @@ export default function LoginPage() {
 
       {(redirectReason || sessionMessage) && !loginError && (
         <div className="form-banner form-banner-info" role="status">
-          <strong>Autentikasi diperlukan</strong>
+          <strong>Silakan masuk terlebih dahulu</strong>
           <p>{redirectReason || sessionMessage}</p>
         </div>
       )}
 
       {loginError && (
         <div className="form-banner form-banner-error" role="alert">
-          <strong>Login gagal</strong>
+          <strong>Gagal masuk</strong>
           <p>{loginError}</p>
         </div>
       )}
@@ -107,7 +107,7 @@ export default function LoginPage() {
         <form className="form-card" onSubmit={handleSubmit} noValidate>
           <div className="form-section">
             <div className="form-section-head">
-              <h2 className="form-section-title">Masuk dengan JWT</h2>
+              <h2 className="form-section-title">Informasi Masuk</h2>
               <button
                 type="button"
                 className="btn btn-surface btn-sm"
@@ -119,12 +119,12 @@ export default function LoginPage() {
 
             <div className="form-stack">
               <label className="field">
-                <span>Username *</span>
+                <span>Nama Pengguna *</span>
                 <input
                   type="text"
                   name="username"
                   autoComplete="username"
-                  placeholder="Contoh: adminwarung atau username hasil register"
+                  placeholder="Masukkan nama pengguna Anda"
                   value={form.username}
                   aria-invalid={shouldShowError('username') && Boolean(errors.username)}
                   onChange={(e) => updateField('username', e.target.value)}
@@ -156,7 +156,7 @@ export default function LoginPage() {
 
           <div className="form-submit-row">
             <button type="submit" className="btn btn-accent" disabled={submitting}>
-              {submitting ? 'Memverifikasi JWT…' : 'Masuk Sekarang'}
+              {submitting ? 'Memeriksa akun…' : 'Masuk Sekarang'}
             </button>
             <Link to="/register" className="btn btn-surface">
               Daftar Akun Baru
@@ -166,36 +166,36 @@ export default function LoginPage() {
 
         <aside className="form-sidebar">
           <section className="panel-dark">
-            <h2>Hak Akses Peran (RBAC)</h2>
+            <h2>Tingkat Hak Akses</h2>
             <p className="panel-note-dark">
-              Setiap request CRUD otomatis mengirim header <code>Authorization: Bearer &lt;token&gt;</code> melalui Axios Interceptor.
+              Setiap akun memiliki hak akses sesuai perannya dalam mengelola Warung Nusantara.
             </p>
             <div className="role-guide-list">
               <div className="role-guide-item">
-                <span className="role-badge role-badge-user">USER</span>
+                <span className="role-badge role-badge-user">ANGGOTA</span>
                 <p>
-                  Hasil pendaftaran di <code>/register</code>. Dapat melihat menu, membuka halaman wajib login, menambah menu (<code>POST</code>), dan mengubah menu (<code>PUT</code>).
+                  Akun hasil pendaftaran baru. Dapat membuka halaman kelola, menambah hidangan dan kategori baru, serta memperbarui data yang sudah ada.
                 </p>
               </div>
               <div className="role-guide-item">
                 <span className="role-badge role-badge-admin">ADMIN</span>
                 <p>
-                  Dibuat lewat <code>npm run buat-admin</code>. Memiliki seluruh akses user ditambah izin <strong>Hapus Menu</strong> (<code>DELETE /menu-items/:id</code>).
+                  Memiliki seluruh akses anggota ditambah hak penuh untuk <strong>menghapus menu maupun kategori</strong> secara permanen.
                 </p>
               </div>
             </div>
           </section>
 
           <section className="panel-surface">
-            <h2>Alur Token JWT</h2>
+            <h2>Panduan Masuk</h2>
             <p className="panel-note">
-              1. Login di <code>POST /auth/login</code> menghasilkan token JWT HS256.
+              1. Belum memiliki akun? Silakan buat akun baru di halaman Daftar Akun.
             </p>
             <p className="panel-note">
-              2. Token disimpan di <code>localStorage</code> dan diverifikasi otomatis lewat <code>GET /auth/me</code>.
+              2. Setelah masuk, Anda dapat langsung menambah atau mengubah menu dan kategori.
             </p>
             <p className="panel-note">
-              3. Jika token kedaluwarsa (HTTP 401), Axios Interceptor otomatis membersihkan sesi.
+              3. Demi keamanan, sesi akan berakhir otomatis setelah beberapa waktu; silakan masuk kembali bila diminta.
             </p>
           </section>
         </aside>

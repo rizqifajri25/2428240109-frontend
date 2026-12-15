@@ -132,7 +132,7 @@ export default function RegisterPage() {
       setRegisteredUser(created);
       setNotice({
         type: 'success',
-        text: `Akun "${created.username}" (peran: ${created.role}) berhasil didaftarkan ke MongoDB. Silakan login untuk memperoleh token JWT.`,
+        text: `Akun "${created.username}" berhasil didaftarkan. Silakan masuk menggunakan nama pengguna dan kata sandi Anda.`,
       });
       setForm(INITIAL_FORM);
       setTouched({});
@@ -140,26 +140,21 @@ export default function RegisterPage() {
     } catch (err) {
       setNotice({
         type: 'error',
-        text: err.message || 'Gagal mendaftarkan akun ke server API.',
+        text: err.message || 'Gagal mendaftarkan akun. Silakan coba lagi.',
       });
     } finally {
       setSubmitting(false);
     }
   }
 
-  const previewPayload = {
-    username: form.username.trim().toLowerCase(),
-    nama: form.nama,
-    email: form.email,
-    telepon: form.telepon,
-    password: form.password ? '•'.repeat(Math.min(form.password.length, 12)) : '',
-    alamat: {
-      jalan: form.alamat.jalan,
-      kota: form.alamat.kota,
-      provinsi: form.alamat.provinsi,
-      kodePos: form.alamat.kodePos,
-    },
-  };
+  const alamatRingkas = [
+    form.alamat.jalan.trim(),
+    form.alamat.kota.trim(),
+    form.alamat.provinsi.trim(),
+    form.alamat.kodePos.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const errorCount =
     Object.keys(errors).filter((k) => k !== 'alamat').length +
@@ -172,9 +167,9 @@ export default function RegisterPage() {
           <Link to="/" className="inline-link">
             ← Kembali ke Beranda
           </Link>
-          <h1 className="subpage-title">Form Register</h1>
+          <h1 className="subpage-title">Daftar Akun Baru</h1>
           <p className="subpage-lead">
-            Kuis 3 &amp; Tugas 4 · Validasi sisi klien, state bersarang <code>alamat.*</code>, dan pendaftaran nyata ke <code>POST /auth/register</code>
+            Buat akun baru untuk mulai mengelola daftar menu dan kategori Warung Nusantara.
           </p>
         </div>
         <div className="subpage-head-right">
@@ -182,7 +177,7 @@ export default function RegisterPage() {
             Isi Contoh Data
           </button>
           <Link to="/login" className="btn btn-ink btn-sm">
-            Sudah Punya Akun? Login
+            Sudah Punya Akun? Masuk
           </Link>
         </div>
       </header>
@@ -197,13 +192,13 @@ export default function RegisterPage() {
           role="status"
         >
           <strong>
-            {notice.type === 'error' ? 'Registrasi gagal' : 'Registrasi berhasil tersimpan di MongoDB'}
+            {notice.type === 'error' ? 'Pendaftaran gagal' : 'Pendaftaran berhasil'}
           </strong>
           <p>{notice.text}</p>
           {notice.type === 'success' && (
             <div className="banner-actions">
               <Link to="/login" className="btn btn-ink btn-sm">
-                Lanjut ke Halaman Login →
+                Lanjut ke Halaman Masuk →
               </Link>
             </div>
           )}
@@ -224,7 +219,7 @@ export default function RegisterPage() {
 
             <div className="form-grid-2">
               <label className="field">
-                <span>Username (untuk Login) *</span>
+                <span>Nama Pengguna (untuk Masuk) *</span>
                 <input
                   type="text"
                   name="username"
@@ -357,14 +352,14 @@ export default function RegisterPage() {
           </div>
 
           <div className="form-section">
-            <h2 className="form-section-title">Alamat Lengkap (State Bersarang)</h2>
+            <h2 className="form-section-title">Alamat Lengkap</h2>
             <p className="form-section-hint">
-              Disimpan dalam objek bersarang <code>form.alamat</code> dan dikirim langsung ke MongoDB.
+              Lengkapi alamat tempat tinggal atau lokasi pengiriman Anda.
             </p>
 
             <div className="form-grid-2">
               <label className="field field-span-2">
-                <span>Jalan &amp; Nomor Rumah (<code>alamat.jalan</code>) *</span>
+                <span>Jalan &amp; Nomor Rumah *</span>
                 <input
                   type="text"
                   name="alamat.jalan"
@@ -382,7 +377,7 @@ export default function RegisterPage() {
               </label>
 
               <label className="field">
-                <span>Kota / Kabupaten (<code>alamat.kota</code>) *</span>
+                <span>Kota / Kabupaten *</span>
                 <input
                   type="text"
                   name="alamat.kota"
@@ -398,7 +393,7 @@ export default function RegisterPage() {
               </label>
 
               <label className="field">
-                <span>Provinsi (<code>alamat.provinsi</code>) *</span>
+                <span>Provinsi *</span>
                 <select
                   name="alamat.provinsi"
                   value={form.alamat.provinsi}
@@ -421,7 +416,7 @@ export default function RegisterPage() {
               </label>
 
               <label className="field">
-                <span>Kode Pos (<code>alamat.kodePos</code>) *</span>
+                <span>Kode Pos *</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -463,32 +458,50 @@ export default function RegisterPage() {
 
           <div className="form-submit-row">
             <button type="submit" className="btn btn-accent" disabled={submitting}>
-              {submitting ? 'Mendaftarkan ke API…' : 'Daftar Akun Sekarang'}
+              {submitting ? 'Mendaftarkan akun…' : 'Daftar Akun Sekarang'}
             </button>
             <button type="button" className="btn btn-surface" onClick={handleReset}>
-              Reset Form
+              Kosongkan Form
             </button>
           </div>
         </form>
 
         <aside className="form-sidebar">
           <section className="panel-dark">
-            <h2>Pratinjau State Bersarang</h2>
+            <h2>Ringkasan Data Pendaftaran</h2>
             <p className="panel-note-dark">
-              Payload JSON yang dikirim via Axios ke <code>POST /auth/register</code> (role otomatis <code>user</code>).
+              Periksa kembali identitas dan alamat Anda sebelum menekan tombol daftar.
             </p>
-            <pre className="json-preview">
-              <code>{JSON.stringify(previewPayload, null, 2)}</code>
-            </pre>
+            <dl className="summary-dl">
+              <div>
+                <dt>Nama Pengguna</dt>
+                <dd>{form.username.trim().toLowerCase() || 'Belum diisi'}</dd>
+              </div>
+              <div>
+                <dt>Nama Lengkap</dt>
+                <dd>{form.nama.trim() || 'Belum diisi'}</dd>
+              </div>
+              <div>
+                <dt>Email &amp; Telepon</dt>
+                <dd>
+                  {form.email.trim() || '-'}
+                  {form.telepon.trim() ? ` · ${form.telepon.trim()}` : ''}
+                </dd>
+              </div>
+              <div>
+                <dt>Alamat Lengkap</dt>
+                <dd>{alamatRingkas || 'Belum diisi'}</dd>
+              </div>
+            </dl>
           </section>
 
           {registeredUser && (
             <section className="panel-surface">
-              <h2>Respons Server (201 Created)</h2>
+              <h2>Akun Berhasil Dibuat</h2>
               <div className="registered-item">
                 <div>
                   <strong>
-                    {registeredUser.username} ({registeredUser.role})
+                    {registeredUser.username} ({registeredUser.role === 'admin' ? 'Admin' : 'Anggota'})
                   </strong>
                   <p className="variation-text">
                     {registeredUser.nama} · {registeredUser.email}
@@ -502,7 +515,7 @@ export default function RegisterPage() {
                 </div>
               </div>
               <Link to="/login" className="btn btn-ink btn-sm">
-                Login dengan {registeredUser.username} →
+                Masuk dengan {registeredUser.username} →
               </Link>
             </section>
           )}

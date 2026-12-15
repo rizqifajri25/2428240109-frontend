@@ -1586,6 +1586,69 @@ code {
   word-break: break-all;
 }
 
+.category-editor-panel {
+  background: var(--surface);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.category-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.category-card-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.category-manage-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.summary-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary-dl div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-dl div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.summary-dl dt {
+  font-size: var(--step-small);
+  color: var(--field-1-muted);
+}
+
+.summary-dl dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--field-1-ink);
+  word-break: break-word;
+}
+
 /* Alerts, loading, 404 */
 .error-band {
   background: var(--field-1);

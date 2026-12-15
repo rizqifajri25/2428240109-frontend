@@ -84,7 +84,7 @@ export default function MenuDetailPage() {
         <div className="subpage-head-right">
           {isAuthenticated && item && (
             <Link to={`/menu/${item.id}/edit`} className="btn btn-ink btn-sm">
-              Edit Menu
+              Ubah Menu
             </Link>
           )}
           {isAdmin && item && (
@@ -112,13 +112,10 @@ export default function MenuDetailPage() {
                 className="btn btn-danger-soft btn-sm"
                 onClick={() => setConfirmDelete(true)}
               >
-                Hapus (Admin)
+                Hapus Menu
               </button>
             )
           )}
-          <p className="subpage-lead">
-            <code>GET /menu-items/{id}</code>
-          </p>
         </div>
       </div>
 
@@ -223,9 +220,9 @@ export default function MenuDetailPage() {
 
           <div className="detail-two-col">
             <section className="panel-surface">
-              <h2>Referensi Kategori</h2>
+              <h2>Informasi Kategori</h2>
               <p className="panel-note">
-                Relasi <code>kategoriId</code> ke koleksi <code>menuCategories</code> menggunakan <code>populate()</code>.
+                Hidangan ini termasuk dalam kelompok menu berikut.
               </p>
               <dl className="detail-dl">
                 <div>
@@ -237,8 +234,8 @@ export default function MenuDetailPage() {
                   <dd>{item.kategoriId?.kode || '-'}</dd>
                 </div>
                 <div>
-                  <dt>ObjectId</dt>
-                  <dd><code>{item.kategoriId?._id || '-'}</code></dd>
+                  <dt>Ketersediaan</dt>
+                  <dd>{item.tersedia ? 'Tersedia hari ini' : 'Stok sedang habis'}</dd>
                 </div>
               </dl>
               <Link
@@ -250,9 +247,9 @@ export default function MenuDetailPage() {
             </section>
 
             <section className="panel-dark">
-              <h2>Variasi Embedded</h2>
+              <h2>Pilihan Tambahan</h2>
               <p className="panel-note-dark">
-                Sub-dokumen <code>variasi</code> tersimpan langsung di dokumen menu. Klik variasi untuk menghitung total harga.
+                Pilih tambahan pelengkap di bawah ini untuk melihat perkiraan total harga.
               </p>
 
               {item.variasi?.length > 0 ? (

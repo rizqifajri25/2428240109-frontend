@@ -22,9 +22,9 @@ export function validateLoginForm(form) {
   const errors = {};
   const username = (form.username || '').trim();
   if (!username) {
-    errors.username = 'Username wajib diisi.';
+    errors.username = 'Nama pengguna wajib diisi.';
   } else if (username.length < 3) {
-    errors.username = 'Username minimal 3 karakter.';
+    errors.username = 'Nama pengguna minimal 3 karakter.';
   }
 
   const password = form.password || '';
@@ -43,11 +43,11 @@ export function validateRegisterForm(form) {
 
   const username = (form.username || '').trim();
   if (!username) {
-    errors.username = 'Username wajib diisi.';
+    errors.username = 'Nama pengguna wajib diisi.';
   } else if (username.length < 3) {
-    errors.username = 'Username minimal 3 karakter.';
+    errors.username = 'Nama pengguna minimal 3 karakter.';
   } else if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
-    errors.username = 'Username hanya boleh berisi huruf, angka, titik, strip, atau underscore.';
+    errors.username = 'Nama pengguna hanya boleh berisi huruf, angka, titik, strip, atau garis bawah.';
   }
 
   const nama = (form.nama || '').trim();
@@ -207,6 +207,29 @@ export function validateMenuForm(form) {
 
   if (Object.keys(variasiErrors).length > 0) {
     errors.variasi = variasiErrors;
+  }
+
+  return errors;
+}
+
+export function validateCategoryForm(form) {
+  const errors = {};
+  const nama = (form.nama || '').trim();
+  if (!nama) {
+    errors.nama = 'Nama kategori wajib diisi.';
+  } else if (nama.length < 2) {
+    errors.nama = 'Nama kategori minimal 2 karakter.';
+  } else if (nama.length > 40) {
+    errors.nama = 'Nama kategori maksimal 40 karakter.';
+  }
+
+  const kode = (form.kode || '').trim();
+  if (kode) {
+    if (kode.length < 2 || kode.length > 24) {
+      errors.kode = 'Kode singkat harus antara 2 hingga 24 karakter.';
+    } else if (!/^[A-Za-z0-9_\s-]+$/.test(kode)) {
+      errors.kode = 'Kode singkat hanya boleh berisi huruf, angka, spasi, atau garis bawah.';
+    }
   }
 
   return errors;

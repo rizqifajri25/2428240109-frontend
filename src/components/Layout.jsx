@@ -1,8 +1,10 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { API_BASE_URL, APP_INFO, formatRupiah } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 import { useTray } from '@/context/TrayContext';
+import { useReveal } from '@/hooks/useReveal';
 
-const NAV_TILES = [
+const PUBLIC_NAV_TILES = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/menu', label: 'Daftar Menu' },
   { to: '/kategori', label: 'Kategori' },
@@ -10,7 +12,11 @@ const NAV_TILES = [
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isHome = pathname === '/';
+  useReveal(pathname);
+
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const {
     trayItems,
     totalCount,
@@ -24,6 +30,11 @@ export default function Layout() {
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleLogout() {
+    logout('Anda telah keluar dari sesi.');
+    navigate('/login');
   }
 
   return (
@@ -40,14 +51,21 @@ export default function Layout() {
             <Link to="/" className="subpage-wordmark">
               WARUNG NUSANTARA
             </Link>
-            <span className="subpage-npm">
-              NPM {APP_INFO.npm}, {APP_INFO.nama}
-            </span>
+            <div className="subpage-band-right">
+              {isAuthenticated && (
+                <span className={isAdmin ? 'role-badge role-badge-admin' : 'role-badge role-badge-user'}>
+                  {user.username} · {user.role.toUpperCase()}
+                </span>
+              )}
+              <span className="subpage-npm">
+                NPM {APP_INFO.npm}, {APP_INFO.nama}
+              </span>
+            </div>
           </div>
         )}
 
         <nav className="nav-rail" aria-label="Navigasi utama">
-          {NAV_TILES.map((item, index) => (
+          {PUBLIC_NAV_TILES.map((item, index) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -61,20 +79,67 @@ export default function Layout() {
               {item.label}
             </NavLink>
           ))}
-          <button
-            type="button"
-            data-rise=""
-            style={{ '--i': 4 }}
-            className={totalCount > 0 ? 'nav-tile nav-tile-tray nav-tile-tray-filled' : 'nav-tile nav-tile-id'}
-            onClick={() => setDrawerOpen(true)}
-            aria-expanded={drawerOpen}
-            aria-controls="simulasi-meja-drawer"
-          >
-            <span>Simulasi Meja</span>
-            <strong className="tabular">
-              {totalCount > 0 ? `${totalCount} · ${formatRupiah(totalPrice)}` : `NPM ${APP_INFO.npm}`}
-            </strong>
-          </button>
+
+          {isAuthenticated ? (
+            <NavLink
+              to="/kelola"
+              data-rise=""
+              style={{ '--i': 4 }}
+              className={({ isActive }) =>
+                isActive ? 'nav-tile nav-tile-active' : 'nav-tile'
+              }
+            >
+              <span>Kelola ({user.role.toUpperCase()})</span>
+            </NavLink>
+          ) : (
+            <NavLink
+              to="/login"
+              data-rise=""
+              style={{ '--i': 4 }}
+              className={({ isActive }) =>
+                isActive ? 'nav-tile nav-tile-active' : 'nav-tile'
+              }
+            >
+              Login / Register
+            </NavLink>
+          )}
+
+          {isAuthenticated ? (
+            <div className="nav-tile-split" data-rise="" style={{ '--i': 5 }}>
+              <button
+                type="button"
+                className={totalCount > 0 ? 'nav-tile nav-tile-tray nav-tile-tray-filled' : 'nav-tile nav-tile-id'}
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                aria-controls="simulasi-meja-drawer"
+              >
+                <span>Meja</span>
+                <strong className="tabular">{totalCount > 0 ? `${totalCount}` : APP_INFO.npm}</strong>
+              </button>
+              <button
+                type="button"
+                className="nav-tile nav-tile-logout"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              data-rise=""
+              style={{ '--i': 5 }}
+              className={totalCount > 0 ? 'nav-tile nav-tile-tray nav-tile-tray-filled' : 'nav-tile nav-tile-id'}
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-controls="simulasi-meja-drawer"
+            >
+              <span>Simulasi Meja</span>
+              <strong className="tabular">
+                {totalCount > 0 ? `${totalCount} · ${formatRupiah(totalPrice)}` : `NPM ${APP_INFO.npm}`}
+              </strong>
+            </button>
+          )}
         </nav>
       </header>
 
@@ -243,7 +308,9 @@ export default function Layout() {
               <p className="footer-col-title">Rute Aplikasi</p>
               <Link to="/" className="footer-small-link">Beranda</Link>
               <Link to="/menu" className="footer-small-link">Katalog Menu</Link>
-              <Link to="/kategori" className="footer-small-link">Daftar Kategori</Link>
+              <Link to="/kelola" className="footer-small-link">Kelola Menu (JWT)</Link>
+              <Link to="/login" className="footer-small-link">Login</Link>
+              <Link to="/register" className="footer-small-link">Form Register</Link>
             </div>
           </div>
         </div>

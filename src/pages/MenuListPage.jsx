@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useApi } from '@/hooks/useApi';
 import { useReveal } from '@/hooks/useReveal';
+import { useAuth } from '@/context/AuthContext';
 import { useTray } from '@/context/TrayContext';
 import { buildQuery, formatRupiah } from '@/services/api';
 import ErrorBox from '@/components/ErrorBox';
@@ -24,6 +25,7 @@ function getDishPhoto(item) {
 
 export default function MenuListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isAuthenticated } = useAuth();
   const { addToTray, setDrawerOpen } = useTray();
 
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
@@ -135,6 +137,14 @@ export default function MenuListPage() {
           </p>
         </div>
         <div className="subpage-head-right">
+          {isAuthenticated && (
+            <Link to="/kelola" className="btn btn-ink btn-sm">
+              Kelola CRUD
+            </Link>
+          )}
+          <Link to="/menu/tambah" className="btn btn-accent btn-sm">
+            + Tambah Menu
+          </Link>
           <div className="view-switch" role="group" aria-label="Pilih mode tampilan">
             <button
               type="button"
@@ -452,6 +462,10 @@ export default function MenuListPage() {
                         >
                           Lihat Meja
                         </button>
+                      ) : isAuthenticated ? (
+                        <Link to={`/menu/${item.id}/edit`} className="btn btn-surface btn-sm">
+                          Edit
+                        </Link>
                       ) : (
                         <Link to={`/menu/${item.id}`} className="btn btn-surface btn-sm">
                           Detail

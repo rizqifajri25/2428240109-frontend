@@ -1,20 +1,26 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useApi } from '@/hooks/useApi';
 import { useTray } from '@/context/TrayContext';
-import { formatRupiah } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { deleteMenuItem, formatRupiah } from '@/services/api';
 import ErrorBox from '@/components/ErrorBox';
 import { AvailabilityBadge, CategoryBadge, SpicyBadge } from '@/components/MenuBadge';
 
 export default function MenuDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: item, loading, error, refetch } = useApi(`/menu-items/${id}`);
   const allMenusApi = useApi('/menu-items?limit=50&sort=id');
   const { addToTray, setDrawerOpen } = useTray();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   const [chosenVars, setChosenVars] = useState([]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   function toggleVar(nama) {
     setAdded(false);
@@ -52,6 +58,18 @@ export default function MenuDetailPage() {
     setAdded(true);
   }
 
+  async function handleDelete() {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteMenuItem(id);
+      navigate('/kelola', { replace: true });
+    } catch (err) {
+      setDeleteError(err.message || 'Gagal menghapus hidangan.');
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="subpage-wrap">
       <div className="subpage-header">
@@ -63,10 +81,53 @@ export default function MenuDetailPage() {
             {item ? item.nama : `Detail Hidangan ${id}`}
           </h1>
         </div>
-        <p className="subpage-lead">
-          <code>GET /menu-items/{id}</code>
-        </p>
+        <div className="subpage-head-right">
+          {isAuthenticated && item && (
+            <Link to={`/menu/${item.id}/edit`} className="btn btn-ink btn-sm">
+              Edit Menu
+            </Link>
+          )}
+          {isAdmin && item && (
+            confirmDelete ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  disabled={deleting}
+                  onClick={handleDelete}
+                >
+                  {deleting ? 'Menghapus…' : 'Ya, Hapus Permanen'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-surface btn-sm"
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  Batal
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-danger-soft btn-sm"
+                onClick={() => setConfirmDelete(true)}
+              >
+                Hapus (Admin)
+              </button>
+            )
+          )}
+          <p className="subpage-lead">
+            <code>GET /menu-items/{id}</code>
+          </p>
+        </div>
       </div>
+
+      {deleteError && (
+        <div className="form-banner form-banner-error" role="alert">
+          <strong>Gagal menghapus</strong>
+          <p>{deleteError}</p>
+        </div>
+      )}
 
       <ErrorBox error={error} onRetry={refetch} />
 

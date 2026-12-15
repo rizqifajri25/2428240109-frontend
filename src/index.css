@@ -234,7 +234,7 @@ code {
 
 .nav-rail {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--tile-gap);
 }
 
@@ -2308,6 +2308,438 @@ input.lineup-search {
 }
 
 /* ==========================================================================
+   Kuis 3 — Form Register & Form Data Menu (Validasi & State Bersarang)
+   ========================================================================== */
+
+.form-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form-card {
+  background: var(--surface);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.form-section-title {
+  margin: 0;
+  font-size: var(--step-lead);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.form-section-hint {
+  margin: 4px 0 0;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.field textarea {
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--surface-3);
+  font-size: var(--step-body);
+  resize: vertical;
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border: 2px solid #9e1c14;
+  background: #f5ebe8;
+}
+
+.field-error {
+  font-size: var(--step-small);
+  font-weight: 700;
+  color: #8f1a12;
+  line-height: 1.35;
+}
+
+.strength-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.strength-bar {
+  height: 6px;
+  background: var(--surface-2);
+}
+
+.strength-bar-weak {
+  background: #9e1c14;
+}
+
+.strength-bar-fair {
+  background: #9c7212;
+}
+
+.strength-bar-good {
+  background: var(--accent);
+}
+
+.strength-bar-strong {
+  background: var(--ink);
+}
+
+.strength-label {
+  font-size: var(--step-small);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding-top: 4px;
+}
+
+.form-check-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: var(--step-body);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.checkbox-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.form-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-banner {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-banner strong {
+  font-size: var(--step-body);
+}
+
+.form-banner p {
+  margin: 0;
+  font-size: var(--step-small);
+}
+
+.form-banner-success {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.form-banner-error {
+  background: #3d1814;
+  color: #f6ebe9;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.variation-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.variation-editor-row {
+  background: var(--bg);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.variation-remove-btn {
+  margin-top: 26px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.form-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.json-preview {
+  margin: 0;
+  padding: 16px;
+  background: var(--field-1-surface);
+  color: var(--field-1-ink);
+  overflow-x: auto;
+  font-size: var(--step-small);
+  line-height: 1.5;
+}
+
+.json-preview code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.preview-card-box {
+  background: var(--bg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.registered-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.registered-item {
+  background: var(--bg);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.registered-item strong {
+  display: block;
+  color: var(--ink);
+}
+
+.registered-item p {
+  margin: 4px 0 0;
+}
+
+/* ==========================================================================
+   Tugas 4 — Axios & JWT (Auth Bar, Role Badges, Session Panel, Danger CTA)
+   ========================================================================== */
+
+.subpage-band-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nav-tile-split {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: var(--tile-gap);
+}
+
+.nav-tile-logout {
+  background: var(--field-1);
+  color: var(--field-1-ink);
+  justify-content: center;
+  align-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-tile-logout:hover {
+    background: #8f1a12;
+    color: #ffffff;
+  }
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-banner-info {
+  background: var(--field-1);
+  color: var(--field-1-ink);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: var(--step-small);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.role-badge-admin {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.role-badge-user {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.panel-dark .role-badge-user {
+  background: var(--field-1-surface);
+  color: var(--field-1-ink);
+}
+
+.role-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.role-guide-item {
+  background: var(--field-1-surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.role-guide-item p {
+  margin: 0;
+  font-size: var(--step-small);
+  color: var(--field-1-muted);
+}
+
+.session-panel {
+  background: var(--field-1);
+  color: var(--field-1-ink);
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.session-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.session-cell > span {
+  font-size: var(--step-small);
+  color: var(--field-1-muted);
+}
+
+.session-cell strong {
+  font-size: var(--step-body);
+  color: var(--field-1-ink);
+  word-break: break-word;
+}
+
+.session-cell code {
+  background: var(--field-1-surface);
+  color: var(--accent);
+  font-size: var(--step-small);
+  word-break: break-all;
+}
+
+.manage-toolbar {
+  padding: 16px 18px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-danger {
+  background: #8f1a12;
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: #6d120c;
+  }
+}
+
+.btn-danger-soft {
+  background: #f0dcd9;
+  color: #7d1710;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger-soft:hover:not(:disabled) {
+    background: #8f1a12;
+    color: #ffffff;
+  }
+}
+
+.admin-only-note {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--step-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
    Tablet (<= 1024px) & Phone (<= 680px) Compositions
    ========================================================================== */
 
@@ -2393,11 +2825,16 @@ input.lineup-search {
 
   .detail-banner,
   .detail-two-col,
-  .category-split-grid {
+  .category-split-grid,
+  .form-workspace {
     grid-template-columns: 1fr;
   }
 
   .menu-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -2419,6 +2856,12 @@ input.lineup-search {
 
   .nav-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-tile-id,
+  .nav-tile-tray,
+  .nav-tile-split {
+    grid-column: 1 / -1;
   }
 
   .nav-tile {
@@ -2557,7 +3000,19 @@ input.lineup-search {
 
   .menu-card-grid,
   .related-grid,
-  .cat-stat-row {
+  .cat-stat-row,
+  .form-grid-2,
+  .variation-editor-row,
+  .session-panel {
     grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 20px 16px;
+  }
+
+  .variation-remove-btn {
+    margin-top: 0;
+    width: 100%;
   }
 }
